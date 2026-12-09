@@ -26,6 +26,25 @@ def build_dfu_test_config() {
   }
 }
 
+def stash_xmosdfu_source() {
+  // Use the lib_dfu checkout resolved by the firmware build.
+  sh 'git -C "$WORKSPACE/lib_dfu" archive --format=tar HEAD host/xmosdfu > xmosdfu-source.tar'
+  stash includes: 'xmosdfu-source.tar', name: 'xmosdfu_source'
+}
+
+def build_macos_xmosdfu() {
+  dir("xmosdfu") {
+    unstash 'xmosdfu_source'
+    sh '''
+      tar -xf xmosdfu-source.tar
+      cmake -G Ninja -S host/xmosdfu -B build
+      cmake --build build --target xmosdfu
+      cp host/xmosdfu/bin/xmosdfu xmosdfu
+      otool -L xmosdfu
+    '''
+  }
+}
+
 getApproval()
 
 pipeline {
@@ -107,6 +126,7 @@ pipeline {
                   }
 
                   xcoreBuild(cmakeOpts: "-DBUILD_TESTED_CONFIGS=1 -DTEST_SUPPORT_CONFIGS=1 -DENABLE_I2S_TIMING_CHECK=ON")
+                  stash_xmosdfu_source()
                   stash includes: 'app_usb_aud_xk_316_mc/bin/**/*.xe, app_usb_aud_xk_316_mc/bin/**/*.bin', name: 'xk_316_mc_bin', useDefaultExcludes: false
                   stash includes: 'app_usb_aud_xk_216_mc/bin/**/*.xe', name: 'xk_216_mc_bin', useDefaultExcludes: false
                   stash includes: 'app_usb_aud_xk_evk_xu316/bin/**/*.xe', name: 'xk_evk_xu316_bin', useDefaultExcludes: false
@@ -226,9 +246,7 @@ pipeline {
                         dir("xsig") {
                           copyArtifacts filter: 'bin-macos-x86/xsig', fingerprintArtifacts: true, projectName: 'xmos-int/xsig/master', flatten: true, selector: lastSuccessful()
                         }
-                        dir("xmosdfu") {
-                          copyArtifacts filter: 'host/macos-x86_64/xmosdfu', fingerprintArtifacts: true, projectName: 'XMOS/lib_dfu/PR-100', flatten: true, selector: lastSuccessful()
-                        }
+                        build_macos_xmosdfu()
                       } // dir("${env.VIRTUAL_ENV}/src/hardware-test-tools")
 
                       withXTAG(["usb_audio_mc_xs2_dut", "usb_audio_mc_xs2_harness", \
@@ -290,9 +308,7 @@ pipeline {
                         dir("xsig") {
                           copyArtifacts filter: 'bin-macos-arm/xsig', fingerprintArtifacts: true, projectName: 'xmos-int/xsig/master', flatten: true, selector: lastSuccessful()
                         }
-                        dir("xmosdfu") {
-                          copyArtifacts filter: 'host/macos-arm64/xmosdfu', fingerprintArtifacts: true, projectName: 'XMOS/lib_dfu/PR-100', flatten: true, selector: lastSuccessful()
-                        }
+                        build_macos_xmosdfu()
                       } // dir("${env.VIRTUAL_ENV}/src/hardware-test-tools")
 
                       withXTAG(["usb_audio_mc_xcai_dut", "usb_audio_mc_xcai_harness"]) { xtagIds ->
