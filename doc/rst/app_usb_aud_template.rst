@@ -66,7 +66,9 @@ Customisation
 Adapting to new hardware
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
-Update the ``app_usb_aud_template/src/core/custom_board.xn`` file to match the target hardware.
+Update the ``app_usb_aud_template/src/core/custom_board.xn`` file to match
+the target hardware. Follow :ref:`usb_audio_porting` for board setup, USB
+configuration and hardware bring-up.
 
 Enable features
 ^^^^^^^^^^^^^^^

@@ -12,9 +12,7 @@ The following steps explain how to program the USB Audio software onto a develop
 it as a USB Audio device.
 Each step is explained in detail in the following sections.
 
-#. Download the latest USB Audio 2.0 Device software release from the `XMOS USB & Multichannel Audio webpage <http://www.xmos.com/develop/usb-multichannel-audio>`_, using the `DOWNLOAD SOFTWARE` link.
-
-   * Before downloading the software, review the licence and click **Accept** to initiate the download.
+#. Download the USB Audio release package from XMOS or clone the source from GitHub.
 
    (Section :ref:`quick_start_firmware`.)
 
@@ -63,6 +61,16 @@ To download the software:
 #. Download and save the software when prompted.
 
 The software is distributed as a zip archive containing pre-compiled binaries and source code that can be built using the `XMOS XTC Tools`.
+
+Alternatively, clone the `sw_usb_audio source repository <https://github.com/xmos/sw_usb_audio>`_:
+
+.. code-block:: console
+
+   git clone https://github.com/xmos/sw_usb_audio.git
+
+Check out the release tag or revision you intend to use. Follow the README
+in that checkout for the required XTC Tools version. XCommon CMake fetches
+missing library dependencies when you configure the build.
 
 .. _quick_start_windows_driver:
 
@@ -168,7 +176,8 @@ This file specifies build configs, sources, build options and dependencies.
 
 From a command prompt with the `XMOS` tools available, follow these steps:
 
-#. Unzip the package zip to a known location
+#. Extract the release zip or prepare your clone as described in
+   :ref:`quick_start_firmware`.
 
 #. From the relevant application directory (e.g. ``app_usb_aud_xk_316_mc``), execute the commands::
 
