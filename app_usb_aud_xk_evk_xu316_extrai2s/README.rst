@@ -1,11 +1,11 @@
-XMOS xcore.ai USB Audio
+XMOS XCORE.AI USB Audio
 =======================
 
 :maintainer: Ross Owen
 :scope: Example
-:description: USB Audio application for xCORE.ai eXplorer board
+:description: USB Audio application with extra I²S inputs for XK-EVK-XU316
 :keywords: USB, UAC, I2S
-:boards: xCORE.ai eXplorer (rev 1.x)
+:boards: XK-EVK-XU316
 
 Overview
 ........
@@ -14,7 +14,8 @@ As supplied the XMOS reference design software only supports I2S lines on one ti
 
 This example shows how an extra I2S slave core can be integrated into the USB Audio Reference Design.
 
-The provided software example adds an additional two I2S input channels.  These can be demonstrated/tested on the xCORE.ai Explorer Board by using external jumper wires to connect the ADC output of the CODEC to the newly added extra I2S I/O as follows:
+The example adds two I²S input channels. On the XK-EVK-XU316, use external
+jumper wires to connect the CODEC signals to the extra I²S I/O as follows:
 
 - BCLK to X1D38 (J10)
 - LRCLK to X1D39 (J16)
@@ -27,7 +28,9 @@ Note, for correct operation external jumper cables must be attached between the 
 Key Features
 ............
 
-The app_usb_aud_xk_evk_xu316 application is designed to run on the xCORE.ai eXplorer board. It uses the XMOS USB Audio framework to implement a USB Audio device with the following key features:
+The ``app_usb_aud_xk_evk_xu316_extrai2s`` application runs on the
+XK-EVK-XU316 and uses the XMOS USB Audio framework to implement a USB Audio
+device with the following key features:
 
 - USB Audio Class 2.0 Compliant
 
@@ -50,5 +53,4 @@ Support
 .......
 
 For all support issues please visit http://www.xmos.com/support
-
 

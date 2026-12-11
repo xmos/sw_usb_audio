@@ -35,11 +35,15 @@ Applications and their respective hardware platforms are listed in :numref:`proj
    * - Application
      - Hardware platform
    * - `app_usb_aud_xk_316_mc`
-     - xcore.ai USB Audio 2.0 Multi-channel Audio Board
+     - XCORE.AI USB Audio 2.0 Multi-channel Audio Board
    * - `app_usb_aud_xk_216_mc`
-     - xcore-200 USB Audio 2.0 Multi-channel Audio Board
+     - XCORE-200 USB Audio 2.0 Multi-channel Audio Board
    * - `app_usb_aud_xk_evk_xu316`
-     - xcore.ai Evaluation Kit
+     - XCORE.AI Evaluation Kit (XK-EVK-XU316)
+   * - `app_usb_aud_xk_evk_xu316_extrai2s`
+     - XCORE.AI Evaluation Kit (XK-EVK-XU316, extra I²S inputs)
+   * - `app_usb_aud_template`
+     - Custom XCORE.AI board
 
 The applications depend on several modules (or `libraries`), each of which have their own GIT repository. The immediate
 dependency libraries for the applications are specified by setting the ``APP_DEPENDENT_MODULES`` variable in the
@@ -57,7 +61,7 @@ The library dependencies are specified in the ``LIB_DEPENDENT_MODULES`` variable
 This allows dependency trees and nesting. `XCommon CMake` builds up a tree which is traversed depth-first,
 and populates the sandbox, fetching any missing dependencies by cloning them from github.
 
-Most of the core code is contained in the `XMOS USB Audio Library (lib_xua) <https://www.xmos.com/file/lib_xua>`_.
+Most of the core code is contained in the `XMOS USB Audio Library (lib_xua) <https://www.xmos.com/libraries/lib_xua>`_.
 A full list of core dependencies is shown in :numref:`proj_core_libs`.
 
 .. _proj_core_libs:
@@ -72,6 +76,10 @@ A full list of core dependencies is shown in :numref:`proj_core_libs`.
      - Common code for USB audio applications
    * - `lib_xud`
      - Low level USB device library
+   * - `lib_board_support`
+     - Board support for the supplied reference applications
+   * - `lib_dfu`
+     - Device Firmware Upgrade (dependency of ``lib_xua``)
    * - `lib_spdif`
      - S/PDIF transmit and receive code
    * - `lib_adat`
@@ -84,5 +92,4 @@ A full list of core dependencies is shown in :numref:`proj_core_libs`.
 .. note::
 
    Some of these core dependencies will have their own dependencies, for example ``lib_mic_array`` depnds on ``lib_xassert`` (see above), ``lib_logging`` (a lightweight print library) and ``lib_xcore_math`` (a DSP library).
-
 

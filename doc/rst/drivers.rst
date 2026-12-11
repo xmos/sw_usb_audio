@@ -21,7 +21,8 @@ OS support for UAC 2.0
 Support for USB Audio Class 2.0 is only included in more modern versions of macOS and Windows:
 
 - Since version 10.6.4 macOS natively supports USB Audio Class 2.0
-- Since version 10, release 1809, Windows natively supports USB Audio Class 2.0
+- Windows includes a `USB Audio 2.0 driver <https://learn.microsoft.com/en-us/windows-hardware/drivers/audio/usb-2-0-audio-drivers>`_
+  starting with Windows 10, release 1703.
 
 Third party Windows drivers
 ===========================

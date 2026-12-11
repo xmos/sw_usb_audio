@@ -58,7 +58,9 @@ This repository contains the following:
 | app_usb_aud_template     |                          | Template/blank application                 |
 +--------------------------+--------------------------+--------------------------------------------+
 
-Please refer to individual README files in these apps for more detailed information.
+The ``app_usb_aud_xk_evk_xu316_extrai2s`` example demonstrates using I²S
+inputs on a second tile of the XCORE.AI Evaluation Kit (XK-EVK-XU316).
+See the individual application READMEs for details.
 
 Each application contains a "core" folder, this folder contains items that are required to use and
 run the USB Audio application framework.
@@ -216,6 +218,8 @@ Required libraries (dependencies)
 
 * `lib_sw_pll <https://www.xmos.com/file/lib_sw_pll>`_ (https://www.xmos.com/libraries/lib_sw_pll)
 * `lib_xua <https://www.xmos.com/file/lib_xua>`_ (https://www.xmos.com/libraries/lib_xua)
+* `lib_board_support <https://www.xmos.com/libraries/lib_board_support>`_
+* `lib_dfu <https://www.xmos.com/libraries/lib_dfu>`_ (via ``lib_xua``)
 * `lib_adat <https://www.xmos.com/file/lib_adat>`_ (https://www.xmos.com/libraries/lib_adat)
 * `lib_locks <https://www.xmos.com/file/lib_locks>`_ (https://www.xmos.com/libraries/lib_locks)
 * `lib_logging <https://www.xmos.com/file/lib_logging>`_ (https://www.xmos.com/libraries/lib_logging)

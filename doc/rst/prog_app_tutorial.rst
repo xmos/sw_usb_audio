@@ -99,8 +99,10 @@ These are run from ``lib_xua`` on startup and sample-rate change respectively.
 Note, the default implementations in ``lib_xua`` are empty.
 These functions have parameters for sample frequency, sample depth, etc.
 
-In the case of ``app_usb_aud_xk_316_mc`` these functions configure the external DACs and ADCs via an I²C bus and configure
-the `xcore` secondary PLL to generate the required master clock frequencies.
+In ``app_usb_aud_xk_316_mc`` these functions configure the external DACs and
+ADCs over I²C. In configurations that use the XCORE.AI secondary PLL to
+generate a fixed master clock, ``lib_xua`` generates that clock in
+``XUA_AudioHub()``.
 
 Due to the complexity of the hardware on the `XK-AUDIO-316-MC` the source code is not included here.
 
@@ -129,7 +131,7 @@ This section is largely informational as most developers should not need to modi
     application is running on.
   * A ``main()`` function which declares some channels and then has a ``par`` statement which runs the required cores in parallel.
 
-Full documentation can be found in `lib_xua <https://www.xmos.com/file/lib_xua>`_.
+Full documentation can be found in `lib_xua <https://www.xmos.com/libraries/lib_xua>`_.
 
 The first items in the ``par`` include running tasks for the Endpoint 0 implementaton and buffering
 tasks for audio and endpoint buffering:
@@ -145,7 +147,7 @@ It also runs a task for the USB interfacing thread (``XUD_Main()``):
    :end-before: ;
 
 The specification of the channel arrays connecting to this driver are described in the documentation
-for `lib_xud <https://www.xmos.com/file/lib_xud>`_.
+for `lib_xud <https://www.xmos.com/libraries/lib_xud>`_.
 
 The channels connected to ``XUD_Main()`` are passed to the ``XUA_Buffer()`` function which implements audio buffering and also
 buffering for other Endpoints.
@@ -167,4 +169,3 @@ and output.
 .. literalinclude:: ../../../lib_xua/lib_xua/src/core/main.xc
    :start-after: /* MIDI core */
    :end-before: #endif
-
