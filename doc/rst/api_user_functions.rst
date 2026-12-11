@@ -22,6 +22,14 @@ The functions listed below can be useful for mute lines, indication LEDs etc.
 
 .. doxygenfunction:: UserAudioStreamState
 
+.. doxygenfunction:: UserHostActive
+
+Audio sample processing
+-----------------------
+
+.. doxygenfunction:: UserBufferManagementInit
+.. doxygenfunction:: UserBufferManagement
+
 HID controls
 ------------
 

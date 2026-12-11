@@ -20,7 +20,7 @@ For example::
 specifies that the compiler flags used when compiling the ``2AMi10o10xssxxx`` build config are everything defined in the
 ``SW_USB_AUDIO_FLAGS`` variable plus two extra compiler options for enabling S/PDIF transmit and receive.
 
-To configure the build configurations, run the ``cmake`` command from the application (e.g. ``app_usb_aud_xk_audio_316_mc``) directory::
+To configure the build configurations, run the ``cmake`` command from the application (e.g. ``app_usb_aud_xk_316_mc``) directory::
 
     cmake -G "Unix Makefiles" -B build
 
@@ -29,23 +29,24 @@ The output displayed on stdout for the ``cmake`` command will contain the list o
 
 .. code-block:: console
 
-    -- Configuring application: app_usb_aud_xk_evk_xu316
+    -- Configuring application: app_usb_aud_xk_316_mc
     -- Found build configs:
-    -- 1AMi2o2xxxxxx
-    -- 2AMi2o2xxxxxx
+    -- 2AMi8o8xxxxxx
+    -- 2AMi10o10xssxxx
+    ...
 
 The ``cmake`` command generates the `Makefile` for compiling the different build configurations.
 The `Makefile` is created in the ``build`` directory.
 
 The next step is to run the ``xmake`` command which executes the commands in the Makefile to build the executables corresponding to
-the build configs. To build all supported configurations for a given application, from the application directory (e.g. ``app_usb_aud_xk_audio_316_mc``),
+the build configs. To build all configured targets from the application directory,
 run::
 
     xmake -C build
 
 This will run the ``xmake`` command in the ``build`` directory.
 The built executables are stored in the ``<app name>/bin/<config name>`` directories. For example, the ``app_usb_aud_xk_316_mc/bin/2AMi8o8xxxxxx``
-directory contains the ``app_usb_aud_xk_316_mc_2ASi8o8xxxxxx.xe`` executable. Note how the name of the executable is set to <app_name>_<config_name>.xe::
+directory contains the ``app_usb_aud_xk_316_mc_2AMi8o8xxxxxx.xe`` executable. Note how the name of the executable is set to <app_name>_<config_name>.xe::
 
     <app name>/bin/<config name>/<app_name>_<config_name>.xe
 
@@ -83,11 +84,11 @@ Some example build options are listed in :numref:`prog_build_configs_naming`.
      - 1 or 2
      - 1 or 2
    * - USB synchronisation type
-     - Asynchronous or Synchronous
-     - A or S
+     - Asynchronous, Synchronous or Adaptive
+     - A, S or D
    * - Device I2S role
-     - Master or Slave
-     - M or S
+     - Master, Slave or no I²S
+     - M, S or X
    * - USB IN channels
      -
      - i<number>
@@ -97,10 +98,10 @@ Some example build options are listed in :numref:`prog_build_configs_naming`.
    * - MIDI
      - on or off
      - m or x
-   * - S/PDIF Output
+   * - S/PDIF Input
      - on or off
      - s or x
-   * - S/PDIF Input
+   * - S/PDIF Output
      - on or off
      - s or x
    * - ADAT Input
@@ -119,7 +120,11 @@ USB asynchronous mode, `xcore` is I²S master, 8 USB IN channels, 8 USB OUT chan
 S/PDIF input enabled, S/PDIF output disabled, ADAT input disabled, ADAT output enabled and DSD
 disabled.
 
-See comments in the application `CMakeLists.txt` for details.
+Suffixes identify additional features. For example, ``_tdm8`` denotes
+eight-channel TDM frames, ``_mix8`` denotes an eight-output mixer, and
+``_hibw`` denotes high-bandwidth USB endpoints. See the application's
+``CMakeLists.txt`` and the configuration files it includes for the exact
+compiler flags.
 
 Quality & testing
 =================
@@ -148,8 +153,12 @@ customer requirements and use cases.
 Fully tested configurations can be found in the application CMakeLists.txt. Partially and build tested configurations can be
 found in the ``configs_partial.cmake`` and ``configs_build.cmake`` files respectively.
 
-Running ``cmake -G "Unix Makefiles" -B build`` will only configure the fully tested configurations and following this
-up with the ``xmake -C build`` command will build only these.
+Running ``cmake -G "Unix Makefiles" -B build`` configures the default
+targets and ``xmake -C build`` builds them. The XK-AUDIO-316-MC
+application also uses ``configs_hibw.cmake`` to register high-bandwidth
+configurations on the 800 MHz target, including configurations built by
+default. Where present, ``configs_test.cmake`` adds test support targets
+when ``TEST_SUPPORT_CONFIGS`` is set.
 
 To configure and build the partially tested configs in addition to the fully tested ones, run cmake with the ``PARTIAL_TESTED_CONFIGS`` variable set to 1::
 

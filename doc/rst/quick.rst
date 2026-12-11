@@ -147,36 +147,36 @@ application <app_usb_aud_template>` is provided as a getting started point when 
 
 .. _table_quick_start_boards:
 
-.. table:: Boards and their applications
+.. list-table:: Boards and their applications
    :align: left
+   :header-rows: 1
 
-   +---------------------+-------------------------------+
-   | Board               | Application                   |
-   +=====================+===============================+
-   | XK-EVK-XU316        | app_usb_aud_xk_evk_xu316      |
-   +---------------------+-------------------------------+
-   | XK-AUDIO-216-MC     | app_usb_aud_xk_audio_216_mc   |
-   +---------------------+-------------------------------+
-   | XK-AUDIO-316-MC     | app_usb_aud_xk_audio_316_mc   |
-   +---------------------+-------------------------------+
-   | Custom board        | app_usb_aud_template          |
-   +---------------------+-------------------------------+
+   * - Board
+     - Application
+   * - XK-EVK-XU316
+     - ``app_usb_aud_xk_evk_xu316``
+   * - XK-AUDIO-216-MC
+     - ``app_usb_aud_xk_216_mc``
+   * - XK-AUDIO-316-MC
+     - ``app_usb_aud_xk_316_mc``
+   * - Custom board
+     - ``app_usb_aud_template``
 
 The primary configuration for applications is in `CMakeLists.txt`. It is present in each
-application directory (e.g. ``app_usb_aud_xk_audio_316_mc``).
+application directory (e.g. ``app_usb_aud_xk_316_mc``).
 This file specifies build configs, sources, build options and dependencies.
 
 From a command prompt with the `XMOS` tools available, follow these steps:
 
 #. Unzip the package zip to a known location
 
-#. From the relevant application directory (e.g. ``app_usb_aud_xk_audio_316_mc``), execute the commands::
+#. From the relevant application directory (e.g. ``app_usb_aud_xk_316_mc``), execute the commands::
 
     cmake -G "Unix Makefiles" -B build
     xmake -j -C build
 
-These steps will configure and build all of the available and supported build configurations for the
-application.
+These steps configure and build the application's default configurations.
+For additional configurations, see :ref:`usb_audio_sec_valbuild`.
 
 .. _quick_start_running:
 
@@ -192,20 +192,25 @@ evaluation.
 
 .. _table_quick_start_configs:
 
-.. table:: Applications and suggested build configuration for quick start
+.. list-table:: Applications and suggested build configuration for quick start
    :align: left
+   :header-rows: 1
 
-   +-------------------------------+---------------------------+-------------------------------------------------------------------+
-   | Application                   | Suggested build config    | Description                                                       |
-   +===============================+===========================+===================================================================+
-   | app_usb_aud_xk_evk_xu316      | 2AMi10o10xssxxx           | UAC 2.0, 10 ch in/out, 8 analogue channels in/out, S/PDIF in/out  |
-   +-------------------------------+---------------------------+-------------------------------------------------------------------+
-   | app_usb_aud_xk_audio_216_mc   | 2AMi10o10xssxxx           | UAC 2.0, 10 ch in/out, 8 analogue channels in/out, S/PDIF in/out  |
-   +-------------------------------+---------------------------+-------------------------------------------------------------------+
-   | app_usb_aud_xk_audio_316_mc   | 2AMi2o2xxxxxx             | UAC 2.0, 2 ch in/out, 2 analogue channels in/out                  |
-   +-------------------------------+---------------------------+-------------------------------------------------------------------+
-   | app_usb_aud_template          |                           | UAC 2.0, 2 ch in/out, 2 analogue channels in/out                  |
-   +-------------------------------+---------------------------+-------------------------------------------------------------------+
+   * - Application
+     - Suggested build config
+     - Description
+   * - ``app_usb_aud_xk_evk_xu316``
+     - ``2AMi2o2xxxxxx``
+     - UAC 2.0, 2 analogue channels in and out
+   * - ``app_usb_aud_xk_216_mc``
+     - ``2AMi10o10xssxxx``
+     - UAC 2.0, 8 analogue and 2 S/PDIF channels in and out
+   * - ``app_usb_aud_xk_316_mc``
+     - ``2AMi10o10xssxxx``
+     - UAC 2.0, 8 analogue and 2 S/PDIF channels in and out
+   * - ``app_usb_aud_template``
+     - Default
+     - UAC 2.0, 2 analogue channels in and out
 
 |endfullwidth|
 

@@ -1,11 +1,11 @@
 
 .. _usb_audio_sec_216_audio_sw:
 
-The xcore-200 Multi-Channel Audio Board
+The XCORE-200 Multi-Channel Audio Board
 =======================================
 
 An application of the USB audio framework is provided specifically for the `XK_AUDIO_216_MC_AB`
-hardware described in :ref:`usb_audio_hardware_platforms` and is implemented on an `xcore-200`
+hardware described in :ref:`usb_audio_hardware_platforms` and is implemented on an `XCORE-200`
 series dual tile device. The related code can be found in ``app_usb_aud_xk_216_mc``.
 
 The design supports upto 8 channels of analogue audio input/output at sample-rates up to 192kHz
@@ -23,11 +23,12 @@ The design uses the following tasks:
 * S/PDIF Transmitter
 * S/PDIF Receiver
 * ADAT Receiver
+* ADAT Transmitter
 * Clockgen
 * MIDI
 
 The software layout of the USB Audio 2.0 Reference Design running on the
-`xcore.ai` device is shown in :numref:`usb_audio_x200_threads`.
+`XCORE-200` device is shown in :numref:`usb_audio_x200_threads`.
 
 Each circle depicts a task running in a single core concurrently with the other tasks. The
 lines show the communication between each task.
@@ -38,7 +39,7 @@ lines show the communication between each task.
      :width: 90%
      :align: center
 
-     `xcore-200` Multichannel Audio system/task diagram
+     `XCORE-200` Multichannel Audio system/task diagram
 
 The ``app_usb_aud_xk_216_mc`` application uses the functions provided in ``lib_board_support``
 for master clock generation and audio hardware configuration.
@@ -47,7 +48,7 @@ The functions :c:func:`xk_audio_216_mc_ab_AudioHwInit()` and
 runtime to initialise and configure the audio hardware.
 
 For further details on the hardware platform and the functions available for configuring it
-refer to `lib_board_support <https://www.xmos.com/file/lib_board_support>`_ documentation.
+refer to `lib_board_support <https://www.xmos.com/libraries/lib_board_support>`_ documentation.
 
 |newpage|
 
@@ -105,7 +106,7 @@ All of the external audio hardware is configured using ``lib_board_support``.
 
 .. note::
 
-   ``lib_board_support`` has the I²C library (`lib_i2c <www.xmos.com/file/lib_i2c>`_) in its dependency list.
+   ``lib_board_support`` has the I²C library (`lib_i2c <https://www.xmos.com/libraries/lib_i2c>`_) in its dependency list.
 
 The hardware targeted is the `XMOS XU216 Multichannel Audio board` (`XK-AUDIO-216-MC`).
 The functions :c:func:`xk_audio_216_mc_ab_AudioHwInit()` and
@@ -130,7 +131,7 @@ It is implemented to make a call to the ``lib_board_support`` function
 :c:func:`xk_audio_216_mc_ab_AudioHwConfig()`.
 
 For further details on the hardware platform and the functions available for configuring it
-refer to `lib_board_support <https://www.xmos.com/file/lib_board_support>`_ documentation.
+refer to `lib_board_support <https://www.xmos.com/libraries/lib_board_support>`_ documentation.
 
 Validated build options
 -----------------------
@@ -144,9 +145,9 @@ and general information on build configuation naming scheme.
 
 These fully validated build configurations are enumerated in the supplied CMakeLists.txt.
 
-In practise, due to the similarities between the `xcore-200` and `xcore.ai` series feature set,
-it is fully expected that all listed `xcore-200` series configurations will operate as expected on
-the `xcore.ai` series and vice versa.
+In practise, due to the similarities between the `XCORE-200` and `XCORE.AI` series feature set,
+it is fully expected that all listed `XCORE-200` series configurations will operate as expected on
+the `XCORE.AI` series and vice versa.
 
 The build configuration naming scheme employed in the CMakeLists.txt is shown in
 :numref:`table_216_config_naming`.
@@ -173,7 +174,7 @@ The build configuration naming scheme employed in the CMakeLists.txt is shown in
      - enabled: i (channel count)
      - disabled: x
    * - Output
-     - enabled: i (channel count)
+     - enabled: o (channel count)
      - disabled: x
    * - MIDI
      - enabled: m
@@ -181,7 +182,7 @@ The build configuration naming scheme employed in the CMakeLists.txt is shown in
    * - S/PDIF input
      - enabled: s
      - disabled: x
-   * - S/PDIF input
+   * - S/PDIF output
      - enabled: s
      - disabled: x
    * - ADAT input

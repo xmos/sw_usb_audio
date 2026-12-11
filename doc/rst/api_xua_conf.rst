@@ -110,9 +110,9 @@ Volume control
 Mixing parameters
 -----------------
 
-.. doxygendefine:: MIXER
-.. doxygendefine:: MAX_MIX_COUNT
-.. doxygendefine:: MIX_INPUTS
+.. doxygendefine:: XUA_MIXER_EN
+.. doxygendefine:: XUA_MAX_MIX_COUNT
+.. doxygendefine:: XUA_MIX_INPUTS
 
 Power
 -----

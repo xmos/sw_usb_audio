@@ -39,7 +39,7 @@ lines show the communication between each task.
      :width: 90%
      :align: center
 
-     `xcore.ai` multichannel audio system/task diagram
+     `XCORE.AI` multichannel audio system/task diagram
 
 
 Audio hardware
@@ -88,11 +88,11 @@ analogue input. Configuration of both the DAC and the ADC takes place over I²C.
 Configuring audio hardware
 --------------------------
 
-All of the external audio hardware is configured using `lib_board_support <https://www.xmos.com/file/lib_board_support>`_.
+All of the external audio hardware is configured using `lib_board_support <https://www.xmos.com/libraries/lib_board_support>`_.
 
 .. note::
 
-   ``lib_board_support`` has the I²C library (`lib_i2c <www.xmos.com/file/lib_i2c>`_) in its dependency list.
+   ``lib_board_support`` has the I²C library (`lib_i2c <https://www.xmos.com/libraries/lib_i2c>`_) in its dependency list.
 
 The hardware targeted is the `XMOS XU316 Multichannel Audio board` (`XK-AUDIO-316-MC`).
 The `lib_board_support` functions :c:func:`xk_audio_316_mc_ab_board_setup()`, :c:func:`xk_audio_316_mc_ab_i2c_master()`,
@@ -127,7 +127,7 @@ It is typically called each time a sample rate or stream format change occurs.
 It is implmented to make a call to the ``lib_board_support`` function :c:func:`xk_audio_316_mc_ab_AudioHwConfig()`.
 
 For further details on the hardware platform and the functions available for configuring it
-refer to `lib_board_support <https://www.xmos.com/libraries/lib_board_support>`_ documentation.
+refer to the `lib_board_support documentation <https://www.xmos.com/libraries/lib_board_support>`__.
 
 Validated build options
 -----------------------
@@ -164,7 +164,7 @@ The build configuration naming scheme employed in the `CMakeLists.txt` is shown 
      - enabled: i (channel count)
      - disabled: x
    * - Output
-     - enabled: i (channel count)
+     - enabled: o (channel count)
      - disabled: x
    * - MIDI
      - enabled: m
@@ -172,7 +172,7 @@ The build configuration naming scheme employed in the `CMakeLists.txt` is shown 
    * - S/PDIF input
      - enabled: s
      - disabled: x
-   * - S/PDIF input
+   * - S/PDIF output
      - enabled: s
      - disabled: x
    * - ADAT input
