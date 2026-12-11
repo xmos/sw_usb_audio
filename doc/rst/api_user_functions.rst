@@ -24,6 +24,8 @@ The functions listed below can be useful for mute lines, indication LEDs etc.
 
 .. doxygenfunction:: UserHostActive
 
+.. _usb_audio_sample_processing:
+
 Audio sample processing
 -----------------------
 

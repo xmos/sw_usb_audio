@@ -12,6 +12,7 @@ UNRELEASED
     API references in the USB Audio documentation.
   * ADDED: Documented how to port a USB Audio application to a custom board
     and how to obtain the source from GitHub.
+  * CHANGED: Documented the application callback for adding audio DSP.
 
 9.2.0
 -----

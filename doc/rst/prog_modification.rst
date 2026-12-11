@@ -142,18 +142,36 @@ would of course lose LSB data depending on the sample-depth.
 Example: Adding DSP to the output stream
 ----------------------------------------
 
-To add some DSP requires an extra thread of computation. Depending on the `xcore` device being used, some
-existing functionality might need to be disabled to free up a thread (e.g. disable S/PDIF).
-There are many ways that DSP processing can be added, the steps below outline one approach:
+For per-sample DSP, implement ``UserBufferManagement()`` in the application.
+``XUA_AudioHub()`` calls it at the USB Audio sample rate, with one sample per
+channel in each array. Modify ``sampsFromUsbToAudio`` in place for playback
+processing, or ``sampsFromAudioToUsb`` for capture processing.
 
-#. Remove some functionality using the defines in :ref:`sec_xua_conf_api` to free up a thread as required.
+For example, add the following C code to an application configured for
+two-channel PCM playback to swap its left and right channels. If the
+application already implements the callback, add the processing there.
 
-#. Add another thread to do the DSP. This core will probably have a single XC channel. This channel can be used to send
-   and receive audio samples from the ``XUA_AudioHub()`` task. A benefit of modifying samples here is that samples from
-   all inputs are collected into one place at this point. Optionally, a second channel could be used to accept control
-   messages that affect the DSP. This could be from Endpoint 0 or some other task with user input - a thread handling
-   button presses, for example.
+.. code-block:: c
 
-#. Implement the DSP in this thread. This needs to be synchronous (i.e. for every sample received from the ``XUA_AudioHub()``,
-   a sample needs to be output back).
+   #include "xua_audiohub.h"
+
+   void UserBufferManagement(unsigned sampsFromUsbToAudio[],
+                             unsigned sampsFromAudioToUsb[])
+   {
+       (void)sampsFromAudioToUsb;
+
+       unsigned left = sampsFromUsbToAudio[0];
+       sampsFromUsbToAudio[0] = sampsFromUsbToAudio[1];
+       sampsFromUsbToAudio[1] = left;
+   }
+
+For stateful DSP, use ``UserBufferManagementInit()`` to initialise or reset
+state for the supplied sample rate. See :ref:`usb_audio_sample_processing`
+for both callback signatures.
+
+The callback runs on the audio I/O task, so keep its work bounded and avoid
+blocking. Check the timing at the highest sample rate and channel count the
+application supports. If the processing does not fit in that budget, run it
+in a separate task and account for the thread, buffer and latency costs.
+The audio task still needs a processed frame by each output deadline.
 
