@@ -8,4 +8,4 @@ pyyaml==6.0.2
 pytest-order==1.3.0
 
 -e git+ssh://git@github.com/xmos/hardware_test_tools.git@adddab1c3186496e6683e82c9fe1f509111392bf#egg=hardware_test_tools
--e git+ssh://git@github0.xmos.com/xmos-int/xtagctl.git@v2.0.0#egg=xtagctl
+-e git+ssh://git@github0.xmos.com/xmos-int/xtagctl.git@v3.0.0#egg=xtagctl
