@@ -1,6 +1,6 @@
 // This file relates to internal XMOS infrastructure and should be ignored by external users
 
-@Library('xmos_jenkins_shared_library@v0.51.1') _
+@Library('xmos_jenkins_shared_library@v0.56.0') _
 
 // Get XCommon CMake.
 // This is required for compiling a factory image for a DFU test using tools 15.2.1
@@ -44,7 +44,7 @@ pipeline {
 
     string(
       name: 'INFR_APPS_VERSION',
-      defaultValue: 'v3.4.0',
+      defaultValue: 'v3.6.0',
       description: 'The infr_apps version'
     )
     choice(name: 'TEST_LEVEL', choices: ['smoke', 'nightly', 'weekend'],
@@ -213,7 +213,7 @@ pipeline {
               dir("tests") {
                 createVenv(reqFile: "requirements.txt")
                 dir("tools") {
-                  copyArtifacts filter: 'OSX/x86/xmos_mixer', fingerprintArtifacts: true, projectName: 'XMOS/lib_xua/develop', flatten: true, selector: lastSuccessful()
+                  copyArtifacts filter: 'OSX/x86/xmos_mixer', fingerprintArtifacts: true, projectName: 'XMOS/lib_xua/master', flatten: true, selector: lastSuccessful()
                 }
 
                 withTools(params.TOOLS_VERSION) {
@@ -277,7 +277,7 @@ pipeline {
               dir("tests") {
                 createVenv(reqFile: "requirements.txt")
                 dir("tools") {
-                  copyArtifacts filter: 'OSX/x86/xmos_mixer', fingerprintArtifacts: true, projectName: 'XMOS/lib_xua/develop', flatten: true, selector: lastSuccessful()
+                  copyArtifacts filter: 'OSX/x86/xmos_mixer', fingerprintArtifacts: true, projectName: 'XMOS/lib_xua/master', flatten: true, selector: lastSuccessful()
                 }
 
                 withTools(params.TOOLS_VERSION) {
@@ -348,7 +348,7 @@ pipeline {
               dir("tests") {
                 createVenv(reqFile: "requirements.txt")
                 dir("tools") {
-                  copyArtifacts filter: 'Win/x64/xmos_mixer.exe', fingerprintArtifacts: true, projectName: 'XMOS/lib_xua/develop', flatten: true, selector: lastSuccessful()
+                  copyArtifacts filter: 'Win/x64/xmos_mixer.exe', fingerprintArtifacts: true, projectName: 'XMOS/lib_xua/master', flatten: true, selector: lastSuccessful()
                 }
 
                 withTools(params.TOOLS_VERSION) {
@@ -415,7 +415,7 @@ pipeline {
               dir("tests") {
                 createVenv(reqFile: "requirements.txt")
                 dir("tools") {
-                  copyArtifacts filter: 'Win/x64/xmos_mixer.exe', fingerprintArtifacts: true, projectName: 'XMOS/lib_xua/develop', flatten: true, selector: lastSuccessful()
+                  copyArtifacts filter: 'Win/x64/xmos_mixer.exe', fingerprintArtifacts: true, projectName: 'XMOS/lib_xua/master', flatten: true, selector: lastSuccessful()
                 }
 
                 withTools(params.TOOLS_VERSION) {
