@@ -326,6 +326,14 @@ pipeline {
           steps {
             println "Stage running on ${env.NODE_NAME}"
 
+            dir ("C:/Users/xmos/.xtag") {
+              script {
+                if (fileExists('acquired')) {
+                  sh 'rm acquired'
+                }
+              }
+            }
+
             dir("sw_audio_analyzer") {
               copyArtifacts filter: '**/*.xe', fingerprintArtifacts: true, projectName: 'xmos-int/sw_audio_analyzer/master', selector: lastSuccessful()
               copyArtifacts filter: 'host_xscope_controller/bin_windows/xscope_controller.exe', fingerprintArtifacts: true, projectName: 'xmos-int/sw_audio_analyzer/master', selector: lastSuccessful()
@@ -384,6 +392,14 @@ pipeline {
           }
           steps {
             println "Stage running on ${env.NODE_NAME}"
+
+            dir("C:/Users/xmos/.xtag") {
+              script {
+                if (fileExists('acquired')) {
+                  sh 'rm acquired'
+                }
+              }
+            }
 
             dir("sw_audio_analyzer") {
               copyArtifacts filter: '**/*.xe', fingerprintArtifacts: true, projectName: 'xmos-int/sw_audio_analyzer/master', selector: lastSuccessful()
