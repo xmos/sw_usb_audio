@@ -127,7 +127,7 @@ It is typically called each time a sample rate or stream format change occurs.
 It is implmented to make a call to the ``lib_board_support`` function :c:func:`xk_audio_316_mc_ab_AudioHwConfig()`.
 
 For further details on the hardware platform and the functions available for configuring it
-refer to the `lib_board_support documentation <https://www.xmos.com/libraries/lib_board_support>`__.
+refer to the `lib_board_support`_ documentation.
 
 Validated build options
 -----------------------

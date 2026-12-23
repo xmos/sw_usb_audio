@@ -1,6 +1,6 @@
 // This file relates to internal XMOS infrastructure and should be ignored by external users
 
-@Library('xmos_jenkins_shared_library@v0.51.1') _
+@Library('xmos_jenkins_shared_library@v0.56.0') _
 
 // Get XCommon CMake.
 // This is required for compiling a factory image for a DFU test using tools 15.2.1
@@ -26,6 +26,52 @@ def build_dfu_test_config() {
   }
 }
 
+// Host tools (xmos_mixer from lib_xua, xmosdfu from lib_dfu) are built from the dependency
+// sources fetched by XCommon CMake during the Build stage. This keeps the tools at the same
+// versions as the firmware under test, rather than copying artifacts from other Jenkins jobs.
+//
+// The workspace is the sandbox (top-level folder holding only the git repos), so the partial
+// lib_xua/lib_dfu sources are unstashed and built in the workspace's tmp folder (outside the
+// sandbox). Only the built executables are copied into their final locations, and the
+// temporary build folder is removed afterwards.
+def build_host_tool(String stashName, String srcSubdir, Closure buildAndCopy) {
+  def buildRoot = "${pwd(tmp: true)}/host_tools_${stashName}"
+  dir(buildRoot) {
+    deleteDir()
+    unstash stashName
+    dir(srcSubdir) {
+      buildAndCopy()
+    }
+    deleteDir()
+  }
+}
+
+// Build the lib_xua mixer control app and copy it into destDir
+def build_xmos_mixer(String destDir) {
+  def dest = destDir.replace('\\', '/')
+  build_host_tool('xmos_mixer_src', 'lib_xua/host_usb_mixer_control') {
+    if (isUnix()) {
+      sh 'make -f Makefile.OSX'
+      sh "mkdir -p '${dest}' && cp xmos_mixer '${dest}/xmos_mixer'"
+    } else {
+      withVS() {
+        bat 'msbuild host_usb_mixer_control.vcxproj /property:Configuration=Release /property:Platform=x64'
+      }
+      sh "mkdir -p '${dest}' && cp bin/Release/x64/host_usb_mixer_control.exe '${dest}/xmos_mixer.exe'"
+    }
+  }
+}
+
+// Build the lib_dfu xmosdfu host app and copy it into destDir (macOS only)
+def build_xmosdfu(String destDir) {
+  def dest = destDir.replace('\\', '/')
+  build_host_tool('xmosdfu_src', 'lib_dfu/host/xmosdfu') {
+    sh 'cmake -B build'
+    sh 'cmake --build build'
+    sh "mkdir -p '${dest}' && cp bin/xmosdfu '${dest}/xmosdfu'"
+  }
+}
+
 getApproval()
 
 pipeline {
@@ -44,7 +90,7 @@ pipeline {
 
     string(
       name: 'INFR_APPS_VERSION',
-      defaultValue: 'v3.4.0',
+      defaultValue: 'v3.6.0',
       description: 'The infr_apps version'
     )
     choice(name: 'TEST_LEVEL', choices: ['smoke', 'nightly', 'weekend'],
@@ -111,6 +157,24 @@ pipeline {
                   stash includes: 'app_usb_aud_xk_216_mc/bin/**/*.xe', name: 'xk_216_mc_bin', useDefaultExcludes: false
                   stash includes: 'app_usb_aud_xk_evk_xu316/bin/**/*.xe', name: 'xk_evk_xu316_bin', useDefaultExcludes: false
                   stash includes: 'app_usb_aud_template/bin/*.xe', name: 'app_template_bin', useDefaultExcludes: false
+                }
+
+                // Stash the host tool sources from the dependencies fetched above, so the test stages
+                // build xmos_mixer and xmosdfu from the same lib_xua/lib_dfu versions as the firmware
+                dir("${WORKSPACE}") {
+                  stash includes: 'lib_xua/host_usb_mixer_control/**', name: 'xmos_mixer_src', useDefaultExcludes: false
+                  stash includes: 'lib_dfu/host/xmosdfu/**', name: 'xmosdfu_src', useDefaultExcludes: false
+                  // Record the source versions; written outside the sandbox so no stray files are added to it
+                  script {
+                    def versions = ['lib_xua', 'lib_dfu'].collect { lib ->
+                      "${lib} ${sh(script: "git -C ${lib} rev-parse HEAD", returnStdout: true).trim()}"
+                    }.join('\n')
+                    echo "Host tool source versions:\n${versions}"
+                    dir(pwd(tmp: true)) {
+                      writeFile file: 'host_tool_versions.txt', text: versions + '\n'
+                      archiveArtifacts artifacts: 'host_tool_versions.txt', fingerprint: true
+                    }
+                  }
                 }
               }
             } // stage('Apps build')
@@ -212,9 +276,7 @@ pipeline {
 
               dir("tests") {
                 createVenv(reqFile: "requirements.txt")
-                dir("tools") {
-                  copyArtifacts filter: 'OSX/x86/xmos_mixer', fingerprintArtifacts: true, projectName: 'XMOS/lib_xua/develop', flatten: true, selector: lastSuccessful()
-                }
+                build_xmos_mixer("${WORKSPACE}/${REPO_NAME}/tests/tools")
 
                 withTools(params.TOOLS_VERSION) {
                   withEnv(["USBA_MAC_PRIV_WORKAROUND=1"]) {
@@ -226,9 +288,7 @@ pipeline {
                         dir("xsig") {
                           copyArtifacts filter: 'bin-macos-x86/xsig', fingerprintArtifacts: true, projectName: 'xmos-int/xsig/master', flatten: true, selector: lastSuccessful()
                         }
-                        dir("xmosdfu") {
-                          copyArtifacts filter: 'host/macos-x86_64/xmosdfu', fingerprintArtifacts: true, projectName: 'XMOS/lib_dfu/PR-100', flatten: true, selector: lastSuccessful()
-                        }
+                        build_xmosdfu("${env.VIRTUAL_ENV}/src/hardware-test-tools/xmosdfu")
                       } // dir("${env.VIRTUAL_ENV}/src/hardware-test-tools")
 
                       withXTAG(["usb_audio_mc_xs2_dut", "usb_audio_mc_xs2_harness", \
@@ -276,9 +336,7 @@ pipeline {
 
               dir("tests") {
                 createVenv(reqFile: "requirements.txt")
-                dir("tools") {
-                  copyArtifacts filter: 'OSX/x86/xmos_mixer', fingerprintArtifacts: true, projectName: 'XMOS/lib_xua/develop', flatten: true, selector: lastSuccessful()
-                }
+                build_xmos_mixer("${WORKSPACE}/${REPO_NAME}/tests/tools")
 
                 withTools(params.TOOLS_VERSION) {
                   withEnv(["USBA_MAC_PRIV_WORKAROUND=1"]) {
@@ -290,9 +348,7 @@ pipeline {
                         dir("xsig") {
                           copyArtifacts filter: 'bin-macos-arm/xsig', fingerprintArtifacts: true, projectName: 'xmos-int/xsig/master', flatten: true, selector: lastSuccessful()
                         }
-                        dir("xmosdfu") {
-                          copyArtifacts filter: 'host/macos-arm64/xmosdfu', fingerprintArtifacts: true, projectName: 'XMOS/lib_dfu/PR-100', flatten: true, selector: lastSuccessful()
-                        }
+                        build_xmosdfu("${env.VIRTUAL_ENV}/src/hardware-test-tools/xmosdfu")
                       } // dir("${env.VIRTUAL_ENV}/src/hardware-test-tools")
 
                       withXTAG(["usb_audio_mc_xcai_dut", "usb_audio_mc_xcai_harness"]) { xtagIds ->
@@ -326,6 +382,14 @@ pipeline {
           steps {
             println "Stage running on ${env.NODE_NAME}"
 
+            dir ("C:/Users/xmos/.xtag") {
+              script {
+                if (fileExists('acquired')) {
+                  sh 'rm acquired'
+                }
+              }
+            }
+
             dir("sw_audio_analyzer") {
               copyArtifacts filter: '**/*.xe', fingerprintArtifacts: true, projectName: 'xmos-int/sw_audio_analyzer/master', selector: lastSuccessful()
               copyArtifacts filter: 'host_xscope_controller/bin_windows/xscope_controller.exe', fingerprintArtifacts: true, projectName: 'xmos-int/sw_audio_analyzer/master', selector: lastSuccessful()
@@ -339,9 +403,7 @@ pipeline {
 
               dir("tests") {
                 createVenv(reqFile: "requirements.txt")
-                dir("tools") {
-                  copyArtifacts filter: 'Win/x64/xmos_mixer.exe', fingerprintArtifacts: true, projectName: 'XMOS/lib_xua/develop', flatten: true, selector: lastSuccessful()
-                }
+                build_xmos_mixer("${WORKSPACE}/${REPO_NAME}/tests/tools")
 
                 withTools(params.TOOLS_VERSION) {
                   withVenv() {
@@ -385,6 +447,14 @@ pipeline {
           steps {
             println "Stage running on ${env.NODE_NAME}"
 
+            dir("C:/Users/xmos/.xtag") {
+              script {
+                if (fileExists('acquired')) {
+                  sh 'rm acquired'
+                }
+              }
+            }
+
             dir("sw_audio_analyzer") {
               copyArtifacts filter: '**/*.xe', fingerprintArtifacts: true, projectName: 'xmos-int/sw_audio_analyzer/master', selector: lastSuccessful()
               copyArtifacts filter: 'host_xscope_controller/bin_windows/xscope_controller.exe', fingerprintArtifacts: true, projectName: 'xmos-int/sw_audio_analyzer/master', selector: lastSuccessful()
@@ -398,9 +468,7 @@ pipeline {
 
               dir("tests") {
                 createVenv(reqFile: "requirements.txt")
-                dir("tools") {
-                  copyArtifacts filter: 'Win/x64/xmos_mixer.exe', fingerprintArtifacts: true, projectName: 'XMOS/lib_xua/develop', flatten: true, selector: lastSuccessful()
-                }
+                build_xmos_mixer("${WORKSPACE}/${REPO_NAME}/tests/tools")
 
                 withTools(params.TOOLS_VERSION) {
                   withVenv() {
