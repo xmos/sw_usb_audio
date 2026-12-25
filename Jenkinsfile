@@ -254,9 +254,14 @@ pipeline {
       } // parallel
     }  // stage('Build')
 
+    // Validation only: run the two Windows cases for hardware_test_tools #29.
     stage('Regression Test') {
       parallel {
         stage('MacOS Intel') {
+          when {
+            beforeAgent true
+            expression { false }
+          }
           agent {
             label 'usb_audio && macos && x86_64 && xcore200-mcab && xcore.ai-explorer'
           }
@@ -317,6 +322,10 @@ pipeline {
         }  // MacOS Intel
 
         stage('MacOS ARM') {
+          when {
+            beforeAgent true
+            expression { false }
+          }
           agent {
             label 'usb_audio && macos && arm64 && xcore.ai-mcab'
           }
@@ -417,10 +426,10 @@ pipeline {
                         copyArtifacts filter: 'bin-windows-x86/xsig.exe', fingerprintArtifacts: true, projectName: 'xmos-int/xsig/master', flatten: true, selector: lastSuccessful()
                       }
                     } // dir("${env.VIRTUAL_ENV}/src/hardware-test-tools")
-                    withXTAG(["usb_audio_mc_xcai_dut", "usb_audio_mc_xcai_harness"]) { xtagIds ->
-                      sh "pytest -v --level ${params.TEST_LEVEL} --junitxml=pytest_result_windows10.xml \
-                          -o xk_316_mc_dut=${xtagIds[0]} -o xk_316_mc_harness=${xtagIds[1]} \
-                          -o template_dut=${xtagIds[0]} -o template_harness=${xtagIds[1]}"
+                    withXTAG(["usb_audio_mc_xcai_dut"]) { xtagIds ->
+                      sh "pytest -v --level nightly --junitxml=pytest_result_windows10.xml \
+                          -o xk_316_mc_dut=${xtagIds[0]} \
+                          'test_midi.py::test_midi_loopback[xk_316_mc-2AMi8o8mxxxxx]'"
                     }
                     archiveArtifacts artifacts: "${env.VIRTUAL_ENV}/src/hardware-test-tools/xsig/glitch.*.csv", fingerprint: true, allowEmptyArchive: true
                   }
@@ -483,9 +492,9 @@ pipeline {
                       }
                     } // dir("${env.VIRTUAL_ENV}/src/hardware-test-tools")
                     withXTAG(["usb_audio_mc_xcai_dut", "usb_audio_mc_xcai_harness"]) { xtagIds ->
-                      sh "pytest -v --level ${params.TEST_LEVEL} --junitxml=pytest_result_windows11.xml \
+                      sh "pytest -v --level smoke --junitxml=pytest_result_windows11.xml \
                           -o xk_316_mc_dut=${xtagIds[0]} -o xk_316_mc_harness=${xtagIds[1]} \
-                          -o template_dut=${xtagIds[0]} -o template_harness=${xtagIds[1]}"
+                          'test_adat.py::test_adat_output[xk_316_mc-2AMi20o20xxxaax_hibw]'"
                     }
                     archiveArtifacts artifacts: "${env.VIRTUAL_ENV}/src/hardware-test-tools/xsig/glitch.*.csv", fingerprint: true, allowEmptyArchive: true
                   }
