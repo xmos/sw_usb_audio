@@ -1,14 +1,51 @@
 # Copyright 2020-2026 XMOS LIMITED.
 # This Software is subject to the terms of the XMOS Public Licence: Version 1.
+import json
 import pytest
 from pathlib import Path
 import platform
 import re
 import shutil
+from tempfile import TemporaryDirectory
+import time
 import yaml
 
 from hardware_test_tools.UaDut import UaDut
 from hardware_test_tools.pnputil_remove_device import remove_xmos_device_nodes
+
+
+def check_mac_capture_helper():
+    """Check that the macOS capture helper runs a request before reserving hardware."""
+    queue = Path.home() / "exec_all"
+    if not queue.is_dir():
+        raise SystemExit(f"Missing capture helper queue: {queue}. Check ./mic_access.sh.")
+
+    timeout = 10
+    with TemporaryDirectory(prefix=".capture-check-", dir=queue) as temporary:
+        work = Path(temporary)
+        reply = work / "ready"
+        script = work / "probe.py"
+        script.write_text(
+            f"from pathlib import Path\nPath({str(reply)!r}).touch()\n", encoding="utf-8"
+        )
+        script.chmod(0o700)
+        request = queue / f"{work.name.lstrip('.')}.py"
+        # Publish the executable only after it is ready for the helper to run.
+        script.rename(request)
+        try:
+            deadline = time.monotonic() + timeout
+            while time.monotonic() < deadline:
+                if reply.is_file():
+                    print("macOS capture helper ran the probe")
+                    return
+                time.sleep(0.1)
+        finally:
+            request.unlink(missing_ok=True)
+
+    raise SystemExit(
+        f"No response from the macOS capture helper within {timeout}s. "
+        "Check that ./mic_access.sh is running under the Jenkins agent user."
+    )
 
 
 def pytest_addoption(parser):
@@ -156,7 +193,19 @@ def parse_features(board, config):
     features["i2s_loopback"] = False
     return features
 
+def progress_path(config):
+    xml_path = config.getoption("xmlpath", default=None)
+    if xml_path:
+        return Path(xml_path).with_suffix(".jsonl")
+    return None
+
+
 def pytest_sessionstart(session):
+    path = progress_path(session.config)
+    if path is not None:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("", encoding="utf-8")
+
     if platform.system() == "Windows":
         print("Deleting any existing device nodes before running tests...")
         remove_xmos_device_nodes(0x20b1) # remove any existing nodes of previously disconnected devices before running tests
@@ -246,6 +295,37 @@ def pytest_collection_modifyitems(config, items):
 
     config.hook.pytest_deselected(items=deselected)
     items[:] = selected
+
+
+@pytest.hookimpl(hookwrapper=True)
+def pytest_runtest_makereport(item, call):
+    report = (yield).get_result()
+    path = progress_path(item.config)
+    if path is None:
+        return
+
+    event = {
+        "nodeid": report.nodeid,
+        "phase": report.when,
+        "outcome": report.outcome,
+        "duration_s": round(report.duration, 3),
+    }
+    if hasattr(report, "wasxfail"):
+        event["expected_failure"] = report.wasxfail
+    if report.failed:
+        crash = getattr(report.longrepr, "reprcrash", None)
+        message = crash.message if crash is not None else report.longreprtext
+        event["failure"] = "\n".join(message[:1200].splitlines()[:6])
+
+    # Write each phase before the next one starts, even if pytest is later aborted.
+    with path.open("a", encoding="utf-8") as progress:
+        progress.write(json.dumps(event) + "\n")
+
+    terminal = item.config.pluginmanager.get_plugin("terminalreporter")
+    if report.failed and terminal is not None:
+        terminal.write_sep("-", f"Failure: {report.nodeid} ({report.when})")
+        terminal.write_line(event["failure"])
+        terminal.flush()
 
 
 # Print a session-level warning if usbdeview is not available on Windows

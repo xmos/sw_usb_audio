@@ -72,6 +72,23 @@ def build_xmosdfu(String destDir) {
   }
 }
 
+def publish_regression_results(String report) {
+  dir("${REPO_NAME}/tests") {
+    def files = ["*.log", "${report}.xml", "${report}.jsonl", "glitch.*.csv",
+                 ".venv/src/hardware-test-tools/xsig/glitch.*.csv"]
+    archiveArtifacts artifacts: files.join(','), fingerprint: true, allowEmptyArchive: true
+    if (fileExists("${report}.xml")) {
+      junit "${report}.xml"
+    } else {
+      echo "No final pytest XML report. See the console and any archived progress log."
+    }
+  }
+}
+
+def check_mac_capture_helper() {
+  sh 'python -c "from conftest import check_mac_capture_helper; check_mac_capture_helper()"'
+}
+
 getApproval()
 
 pipeline {
@@ -281,6 +298,7 @@ pipeline {
                 withTools(params.TOOLS_VERSION) {
                   withEnv(["USBA_MAC_PRIV_WORKAROUND=1"]) {
                     withVenv() {
+                      check_mac_capture_helper()
                       dir("${env.VIRTUAL_ENV}/src/hardware-test-tools") {
                         sh 'cmake -B build -G Ninja'
                         sh 'ninja -C build'
@@ -297,7 +315,6 @@ pipeline {
                             -o xk_216_mc_dut=${xtagIds[0]} -o xk_216_mc_harness=${xtagIds[1]} \
                             -o xk_evk_xu316_dut=${xtagIds[2]} -o xk_evk_xu316_harness=${xtagIds[3]} --midi-send-delay 0.001"
                       }
-                      archiveArtifacts artifacts: "${env.VIRTUAL_ENV}/src/hardware-test-tools/xsig/glitch.*.csv", fingerprint: true, allowEmptyArchive: true
                     }
                   }
                 }
@@ -306,9 +323,7 @@ pipeline {
           }
           post {
             always {
-              archiveArtifacts artifacts: "${REPO_NAME}/tests/*.log", fingerprint: true, allowEmptyArchive: true
-              archiveArtifacts artifacts: "${REPO_NAME}/tests/pytest_result_mac_intel.xml", fingerprint: true, allowEmptyArchive: true
-              junit "${REPO_NAME}/tests/pytest_result_mac_intel.xml"
+              publish_regression_results("pytest_result_mac_intel")
             }
             cleanup {
               xcoreCleanSandbox()
@@ -341,6 +356,7 @@ pipeline {
                 withTools(params.TOOLS_VERSION) {
                   withEnv(["USBA_MAC_PRIV_WORKAROUND=1"]) {
                     withVenv() {
+                      check_mac_capture_helper()
                       dir("${env.VIRTUAL_ENV}/src/hardware-test-tools") {
                         sh 'cmake -B build -G Ninja'
                         sh 'ninja -C build'
@@ -356,7 +372,6 @@ pipeline {
                             -o xk_316_mc_dut=${xtagIds[0]} -o xk_316_mc_harness=${xtagIds[1]} \
                             -o template_dut=${xtagIds[0]} -o template_harness=${xtagIds[1]}"
                       }
-                      archiveArtifacts artifacts: "${env.VIRTUAL_ENV}/src/hardware-test-tools/xsig/glitch.*.csv", fingerprint: true, allowEmptyArchive: true
                     }
                   }
                 }
@@ -365,9 +380,7 @@ pipeline {
           }
           post {
             always {
-              archiveArtifacts artifacts: "${REPO_NAME}/tests/*.log", fingerprint: true, allowEmptyArchive: true
-              archiveArtifacts artifacts: "${REPO_NAME}/tests/pytest_result_mac_arm.xml", fingerprint: true, allowEmptyArchive: true
-              junit "${REPO_NAME}/tests/pytest_result_mac_arm.xml"
+              publish_regression_results("pytest_result_mac_arm")
             }
             cleanup {
               xcoreCleanSandbox()
@@ -422,7 +435,6 @@ pipeline {
                           -o xk_316_mc_dut=${xtagIds[0]} -o xk_316_mc_harness=${xtagIds[1]} \
                           -o template_dut=${xtagIds[0]} -o template_harness=${xtagIds[1]}"
                     }
-                    archiveArtifacts artifacts: "${env.VIRTUAL_ENV}/src/hardware-test-tools/xsig/glitch.*.csv", fingerprint: true, allowEmptyArchive: true
                   }
                 }
               }
@@ -430,9 +442,7 @@ pipeline {
           }
           post {
             always {
-              archiveArtifacts artifacts: "${REPO_NAME}/tests/*.log", fingerprint: true, allowEmptyArchive: true
-              archiveArtifacts artifacts: "${REPO_NAME}/tests/pytest_result_windows10.xml", fingerprint: true, allowEmptyArchive: true
-              junit "${REPO_NAME}/tests/pytest_result_windows10.xml"
+              publish_regression_results("pytest_result_windows10")
             }
             cleanup {
               xcoreCleanSandbox()
@@ -487,7 +497,6 @@ pipeline {
                           -o xk_316_mc_dut=${xtagIds[0]} -o xk_316_mc_harness=${xtagIds[1]} \
                           -o template_dut=${xtagIds[0]} -o template_harness=${xtagIds[1]}"
                     }
-                    archiveArtifacts artifacts: "${env.VIRTUAL_ENV}/src/hardware-test-tools/xsig/glitch.*.csv", fingerprint: true, allowEmptyArchive: true
                   }
                 }
               }
@@ -495,9 +504,7 @@ pipeline {
           }
           post {
             always {
-              archiveArtifacts artifacts: "${REPO_NAME}/tests/*.log", fingerprint: true, allowEmptyArchive: true
-              archiveArtifacts artifacts: "${REPO_NAME}/tests/pytest_result_windows11.xml", fingerprint: true, allowEmptyArchive: true
-              junit "${REPO_NAME}/tests/pytest_result_windows11.xml"
+              publish_regression_results("pytest_result_windows11")
             }
             cleanup {
               xcoreCleanSandbox()
